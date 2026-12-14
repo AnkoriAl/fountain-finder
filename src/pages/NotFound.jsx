@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import BrandHeader from "../components/BrandHeader.jsx";
 
 export default function NotFound() {
   const headingRef = useRef(null);
@@ -14,8 +15,7 @@ export default function NotFound() {
 
   return (
     <main id="main" className="page not-found-page" tabIndex={-1}>
-      <p className="eyebrow">Columbia Compass</p>
-      <p className="eyebrow-note">Prototype · sample data</p>
+      <BrandHeader />
       <h1 ref={headingRef} tabIndex={-1}>We couldn't find that</h1>
       <p>The link may be out of date.</p>
       <Link to="/" className="secondary-button">Back to fountains</Link>

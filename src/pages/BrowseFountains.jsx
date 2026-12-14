@@ -8,6 +8,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import BuildingSwitch from "../components/BuildingSwitch.jsx";
+import BrandHeader from "../components/BrandHeader.jsx";
 import FloorChips from "../components/FloorChips.jsx";
 import FountainCard from "../components/FountainCard.jsx";
 import LoadMessage from "../components/LoadMessage.jsx";
@@ -93,33 +94,61 @@ export default function BrowseFountains(props) {
 
   return (
     <main id="main" className="page browse-page" tabIndex={-1}>
-      <p className="eyebrow">Columbia Compass</p>
-      <p className="eyebrow-note">Prototype · sample data</p>
+      <BrandHeader />
       <h1 ref={headingRef} tabIndex={-1}>Find a fountain</h1>
       <p className="page-subtitle">Lerner Hall and Butler Library</p>
 
-      <BuildingSwitch selected={building} onSelect={handleBuildingSelect} />
-      <FloorChips floors={floors} selected={floor} onSelect={handleFloorSelect} allFloorsRef={allFloorsRef} />
+      <div className="filter-panel">
+        <BuildingSwitch selected={building} onSelect={handleBuildingSelect} />
+        <FloorChips floors={floors} selected={floor} onSelect={handleFloorSelect} allFloorsRef={allFloorsRef} />
 
-      <div className="switch-row">
-        <div className="switch-row-text">
-          <label htmlFor="working-only">Show working only</label>
-          <p id="working-only-hint" className="hint">Hide fountains reported broken</p>
+        <div className="switch-row">
+          <div className="switch-row-text">
+            <label htmlFor="working-only">Show working only</label>
+            <p id="working-only-hint" className="hint">Hide fountains reported broken</p>
+          </div>
+          {/* A real checkbox, drawn as a switch. role="switch" makes a screen reader say "on" / "off". */}
+          <input
+            type="checkbox"
+            role="switch"
+            id="working-only"
+            className="switch"
+            ref={workingSwitchRef}
+            checked={workingOnly}
+            onChange={handleWorkingOnlyChange}
+            aria-describedby="working-only-hint"
+          />
         </div>
-        {/* A real checkbox, drawn as a switch. role="switch" makes a screen reader say "on" / "off". */}
-        <input
-          type="checkbox"
-          role="switch"
-          id="working-only"
-          className="switch"
-          ref={workingSwitchRef}
-          checked={workingOnly}
-          onChange={handleWorkingOnlyChange}
-          aria-describedby="working-only-hint"
-        />
       </div>
 
       <LoadMessage loadState={loadState} loadingText="Loading fountains…" onRetry={onRetry} />
+
+      {loadState === "loading" && (
+        <div className="skeleton" aria-busy="true" inert aria-hidden="true">
+          <div className="count-row">
+            <span className="skeleton-bar is-xs" />
+            <span className="skeleton-bar is-xs" />
+          </div>
+          <ul className="fountain-list">
+            {[0, 1].map((index) => (
+              <li key={index} className="fountain-card">
+                <div className="fountain-card-link">
+                  <span className="skeleton-block is-icon" />
+                  <div className="fountain-card-text skeleton-stack">
+                    <span className="skeleton-bar is-title" />
+                    <span className="skeleton-bar is-md" />
+                    <span className="skeleton-bar is-sm" />
+                    <div className="fountain-card-status">
+                      <span className="skeleton-pill" />
+                      <span className="skeleton-bar is-xs" />
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {loadState === "empty" && (
         <div className="empty-state">
@@ -153,7 +182,13 @@ export default function BrowseFountains(props) {
           {shown.length > 0 && (
             <ul className="fountain-list">
               {shown.map((item) => (
-                <FountainCard key={item.fountain.id} fountain={item.fountain} statusInfo={item.statusInfo} search={search} now={now} />
+                <FountainCard
+                  key={item.fountain.id}
+                  fountain={item.fountain}
+                  statusInfo={item.statusInfo}
+                  search={search}
+                  now={now}
+                />
               ))}
             </ul>
           )}

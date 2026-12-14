@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import LoadMessage from "../components/LoadMessage.jsx";
+import BrandHeader from "../components/BrandHeader.jsx";
 import ReportForm, { DiscardPanel } from "../components/ReportForm.jsx";
 import NotFound from "./NotFound.jsx";
 
@@ -135,15 +136,50 @@ export default function ReportIssue(props) {
         <span aria-hidden="true">‹</span> Fountain details
       </Link>
       {leaveFrom === "top" && <DiscardPanel onKeepEditing={handleKeepEditing} onDiscard={handleDiscard} />}
-      <p className="eyebrow">Columbia Compass</p>
-      <p className="eyebrow-note">Prototype · sample data</p>
+      <BrandHeader />
       <h1 id="report-heading" ref={headingRef} tabIndex={-1}>
         {savedReport ? "Report received" : "Report an issue"}
       </h1>
 
       <LoadMessage loadState={loadState} loadingText="Loading fountain…" onRetry={onRetry} />
 
-      {fountain && (
+      {loadState === "loading" && (
+        <div className="skeleton" aria-busy="true" inert aria-hidden="true">
+          <div className="fountain-box">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-title" />
+              <div className="skeleton-bar is-sm" />
+            </div>
+          </div>
+
+          <div className="report-form">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-lg" />
+              <div className="skeleton-bar is-sm" />
+            </div>
+
+            <div className="issue-tiles">
+              <div className="skeleton-block is-tile" />
+              <div className="skeleton-block is-tile" />
+              <div className="skeleton-block is-tile" />
+              <div className="skeleton-block is-tile" />
+            </div>
+
+            <div className="report-details-field">
+              <div className="skeleton-bar is-sm" />
+              <div className="skeleton-block is-textarea" />
+            </div>
+
+            <div className="report-send-area">
+              <div className="skeleton-bar is-xs" />
+              <div className="skeleton-bar is-title" />
+              <div className="skeleton-block is-btn" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {loadState !== "loading" && fountain && (
         <>
           <div className="fountain-box">
             <p className="fountain-box-name">{fountain.name} · Fountain {fountain.label}</p>
@@ -152,6 +188,11 @@ export default function ReportIssue(props) {
 
           {savedReport ? (
             <div className="report-received">
+              <span className="report-received-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
               <p>{receivedMessage(fountain, savedReport.kind)}</p>
               <div className="report-received-actions">
                 <Link className="primary-button" to={detailsPath}>Back to fountain</Link>

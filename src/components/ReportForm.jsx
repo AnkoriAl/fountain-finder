@@ -22,6 +22,54 @@ const ISSUE_KINDS = ["no-water", "cannot-reach", "low-flow", "other"];
 // The longest note the Firestore rules accept. maxLength on the textarea stops typing there.
 const MAX_DETAILS = 300;
 
+// Decorative 18x18 icon for each issue tile; the tile label carries the meaning.
+function issueIcon(kind) {
+  const shared = {
+    viewBox: "0 0 24 24",
+    width: 18,
+    height: 18,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    focusable: "false",
+  };
+  if (kind === "no-water") {
+    return (
+      <svg {...shared}>
+        <path d="M12 3c-2.5 3.4-5.5 7.4-5.5 11a5.5 5.5 0 0 0 11 0c0-3.6-3-7.6-5.5-11Z" />
+        <line x1="4" y1="4" x2="20" y2="20" />
+      </svg>
+    );
+  }
+  if (kind === "cannot-reach") {
+    return (
+      <svg {...shared}>
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+    );
+  }
+  if (kind === "low-flow") {
+    return (
+      <svg {...shared}>
+        <path d="M7 10h8a3 3 0 0 1 3 3v1" />
+        <path d="M10 10V7h4" />
+        <path d="M18 17.5a1.5 1.5 0 1 1-3 0c0-1 1.5-2.5 1.5-2.5s1.5 1.5 1.5 2.5Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...shared}>
+      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-4.5 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5v-8Z" />
+      <circle cx="9" cy="10.5" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="10.5" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="10.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 // Returns an object of error messages, one per field with a problem. Empty object = all good.
 function validate({ issue, details }) {
   const errors = {};
@@ -153,7 +201,16 @@ export default function ReportForm(props) {
               />
               {/* A check mark on the chosen tile, a ring on the others. Decoration only:
                   the radio already tells a screen reader which one is chosen. */}
-              <span className="issue-mark" aria-hidden="true">{issue === kind ? "✓" : ""}</span>
+              <span className="issue-tile-top">
+                <span className="issue-mark" aria-hidden="true">
+                  {issue === kind && (
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
+                </span>
+                <span className="issue-icon" aria-hidden="true">{issueIcon(kind)}</span>
+              </span>
               <span>{KIND_LABELS[kind]}</span>
             </label>
           ))}

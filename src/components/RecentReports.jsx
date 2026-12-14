@@ -21,6 +21,7 @@ export default function RecentReports(props) {
         <ul className="recent-reports-list">
           {recent.map((report) => (
             <li key={report.id}>
+              <span className={"recent-dot is-" + report.kind} aria-hidden="true" />
               {KIND_LABELS[report.kind]} · Reported by a student · {formatAge(report.createdAt, now)}
             </li>
           ))}

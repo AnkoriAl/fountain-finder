@@ -91,10 +91,31 @@ export default function CheckIn(props) {
           <div className="check-in-buttons">
             {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the page while
                 saving. handleCheckIn ignores presses until the save is done. */}
-            <button type="button" className="secondary-button" aria-disabled={isSaving ? "true" : undefined} onClick={() => handleCheckIn("working")}>
+            <button
+              type="button"
+              className="secondary-button check-in-btn-working"
+              aria-disabled={isSaving ? "true" : undefined}
+              onClick={() => handleCheckIn("working")}
+            >
+              <span className="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              </span>
               {isSaving && pressedKind === "working" ? "Saving…" : "Working"}
             </button>
-            <button type="button" className="secondary-button" aria-disabled={isSaving ? "true" : undefined} onClick={() => handleCheckIn("not-working")}>
+            <button
+              type="button"
+              className="secondary-button check-in-btn-broken"
+              aria-disabled={isSaving ? "true" : undefined}
+              onClick={() => handleCheckIn("not-working")}
+            >
+              <span className="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <circle cx="8" cy="8" r="6" />
+                  <path d="m10 6-4 4M6 6l4 4" />
+                </svg>
+              </span>
               {isSaving && pressedKind === "not-working" ? "Saving…" : "Not working"}
             </button>
           </div>

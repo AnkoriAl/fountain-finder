@@ -6,6 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
+import BrandHeader from "../components/BrandHeader.jsx";
 import CheckIn from "../components/CheckIn.jsx";
 import Directions from "../components/Directions.jsx";
 import LoadMessage from "../components/LoadMessage.jsx";
@@ -56,44 +57,94 @@ export default function FountainDetails(props) {
       <Link className="back-link" to={"/" + search}>
         <span aria-hidden="true">←</span> Back to results
       </Link>
-      <p className="eyebrow">Columbia Compass</p>
-      <p className="eyebrow-note">Prototype · sample data</p>
+      <BrandHeader />
       <h1 ref={headingRef} tabIndex={-1}>Fountain details</h1>
 
       <LoadMessage loadState={loadState} loadingText="Loading fountain…" onRetry={onRetry} />
 
-      {fountain && (
-        <>
-          <p className="fountain-name">{fountain.name} · Fountain {fountain.label}</p>
-          <p className="fountain-place">{fountain.buildingName} · {fountain.floorLabel}</p>
+      {loadState === "loading" ? (
+        <div className="skeleton" aria-busy="true" inert aria-hidden="true">
+          <header className="fountain-hero">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-lg" />
+              <div className="skeleton-bar is-sm" />
+            </div>
+          </header>
 
-          {/* Status is worked out from the reports every time the page draws, so a new check-in
-              (App puts it first in reports) shows here straight away. */}
-          <StatusBox statusInfo={getStatus(fountain.id, reports, now)} now={now} />
-
-          {/* key: a different fountain starts with a fresh card, never another fountain's "Thanks".
-              (Keys must differ between siblings, hence the prefixes here and on Directions.) */}
-          <CheckIn
-            key={"check-in-" + fountain.id}
-            fountain={fountain}
-            search={search}
-            onReportSaved={onReportSaved}
-            onAnnounce={onAnnounce}
-          />
-
-          <section className="details-where" aria-labelledby="where-heading">
-            <h2 id="where-heading">Where to find it</h2>
-            <p>{fountain.whereToFind ? fountain.whereToFind : "Landmark details not available"}</p>
+          <section className="status-box">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-title" />
+              <div className="skeleton-bar is-md" />
+              <div className="skeleton-bar is-sm" />
+            </div>
           </section>
 
-          <Directions key={"directions-" + fountain.id} fountain={fountain} />
+          <section className="check-in">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-title" />
+              <div className="skeleton-bar is-sm" />
+            </div>
+            <div className="check-in-buttons">
+              <div className="skeleton-block is-btn" />
+              <div className="skeleton-block is-btn" />
+            </div>
+          </section>
 
-          <Link className="secondary-button details-report-link" to={"/fountains/" + fountain.id + "/report" + search}>
-            Report an issue
-          </Link>
+          <section className="details-where">
+            <div className="skeleton-stack">
+              <div className="skeleton-bar is-sm" />
+              <div className="skeleton-bar is-md" />
+            </div>
+          </section>
 
-          <RecentReports fountainId={fountain.id} reports={reports} now={now} />
-        </>
+          <div className="directions">
+            <div className="skeleton-block is-btn" />
+          </div>
+        </div>
+      ) : (
+        fountain && (
+          <>
+            <header className="fountain-hero">
+              <p className="fountain-name">{fountain.name} · Fountain {fountain.label}</p>
+              <p className="fountain-place">
+                <span className="fountain-place-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                    <path d="M8 14s-4.5-4-4.5-7.25a4.5 4.5 0 1 1 9 0C12.5 10 8 14 8 14Z" />
+                    <circle cx="8" cy="6.75" r="1.5" />
+                  </svg>
+                </span>
+                {fountain.buildingName} · {fountain.floorLabel}
+              </p>
+            </header>
+
+            {/* Status is worked out from the reports every time the page draws, so a new check-in
+                (App puts it first in reports) shows here straight away. */}
+            <StatusBox statusInfo={getStatus(fountain.id, reports, now)} now={now} />
+
+            {/* key: a different fountain starts with a fresh card, never another fountain's "Thanks".
+                (Keys must differ between siblings, hence the prefixes here and on Directions.) */}
+            <CheckIn
+              key={"check-in-" + fountain.id}
+              fountain={fountain}
+              search={search}
+              onReportSaved={onReportSaved}
+              onAnnounce={onAnnounce}
+            />
+
+            <section className="details-where" aria-labelledby="where-heading">
+              <h2 id="where-heading">Where to find it</h2>
+              <p>{fountain.whereToFind ? fountain.whereToFind : "Landmark details not available"}</p>
+            </section>
+
+            <Directions key={"directions-" + fountain.id} fountain={fountain} />
+
+            <Link className="secondary-button details-report-link" to={"/fountains/" + fountain.id + "/report" + search}>
+              Report an issue
+            </Link>
+
+            <RecentReports fountainId={fountain.id} reports={reports} now={now} />
+          </>
+        )
       )}
     </main>
   );

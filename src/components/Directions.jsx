@@ -24,7 +24,17 @@ export default function Directions(props) {
         aria-controls="directions-panel"
         onClick={() => setOpen(!open)}
       >
+        <span className="btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <circle cx="4" cy="12" r="2" />
+            <circle cx="12" cy="4" r="2" />
+            <path d="M5.8 11.2 10.2 4.8" />
+          </svg>
+        </span>
         Get directions
+        <svg className="directions-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="m4 6 4 4 4-4" />
+        </svg>
       </button>
 
       <div className="directions-panel" id="directions-panel" hidden={!open}>

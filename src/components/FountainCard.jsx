@@ -22,7 +22,7 @@ export default function FountainCard(props) {
 
   return (
     <li className="fountain-card">
-      <Link className="fountain-card-link" to={"/fountains/" + fountain.id + search}>
+      <Link className="fountain-card-link" data-status={status} to={"/fountains/" + fountain.id + search}>
         {/* A water drop, as in the Figma card. Decoration only. */}
         <span className="fountain-card-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
@@ -38,7 +38,11 @@ export default function FountainCard(props) {
             <span className="fountain-card-age">{ageText}</span>
           </span>
         </span>
-        <span className="fountain-card-chevron" aria-hidden="true">›</span>
+        <span className="fountain-card-chevron" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <path d="M7.5 4.5 13 10l-5.5 5.5" />
+          </svg>
+        </span>
       </Link>
     </li>
   );
