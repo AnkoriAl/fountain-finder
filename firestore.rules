@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// Fountain Finder: no sign-in, so the rules do the protecting.
+// - Anyone can read fountains and reports.
+// - Fountains can be created once (seeding) and never changed or deleted.
+// - A report can be added only if it has the right shape. Reports are never changed or deleted.
+// - Everything closes on 2027-01-31, after the semester.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function beforeEndDate() {
+      return request.time < timestamp.date(2027, 1, 31);
+    }
+
+    function knownFountain(id) {
+      return id in ['lerner-a', 'lerner-b', 'butler-c', 'butler-d'];
+    }
+
+    function validFountain(data) {
+      return data.keys().hasOnly(['label', 'name', 'building', 'buildingName', 'floor', 'floorLabel',
+                                  'landmark', 'whereToFind', 'routeStart', 'routeNote', 'routeSteps', 'routeVerified'])
+        && data.keys().hasAll(['label', 'name', 'building', 'buildingName', 'floor', 'floorLabel',
+                               'landmark', 'whereToFind', 'routeStart', 'routeNote', 'routeSteps', 'routeVerified'])
+        && data.label is string && data.label.size() <= 2
+        && data.name is string && data.name.size() <= 60
+        && data.building in ['lerner', 'butler']
+        && data.buildingName is string && data.buildingName.size() <= 60
+        && data.floor is int && data.floor >= 1 && data.floor <= 2
+        && data.floorLabel is string && data.floorLabel.size() <= 60
+        && data.landmark is string && data.landmark.size() <= 120
+        && data.whereToFind is string && data.whereToFind.size() <= 300
+        && data.routeStart is string && data.routeStart.size() <= 60
+        && data.routeNote is string && data.routeNote.size() <= 120
+        && data.routeSteps is list && data.routeSteps.size() <= 6
+        && data.routeVerified is bool;
+    }
+
+    function validReport(data) {
+      return data.keys().hasOnly(['fountainId', 'kind', 'details', 'source', 'createdAt'])
+        && data.keys().hasAll(['fountainId', 'kind', 'details', 'source', 'createdAt'])
+        && knownFountain(data.fountainId)
+        && data.kind in ['working', 'not-working', 'no-water', 'cannot-reach', 'low-flow', 'other']
+        && data.details is string && data.details.size() <= 300
+        && (data.kind != 'other' || data.details.size() > 0)
+        && data.source == 'student'
+        && data.createdAt is timestamp;
+    }
+
+    // The seven starting reports. They carry past times so the sample ages look real.
+    function isSeedReport(id) {
+      return id in ['seed-lerner-a-1', 'seed-lerner-a-2', 'seed-lerner-a-3',
+                    'seed-lerner-b-1', 'seed-lerner-b-2',
+                    'seed-butler-c-1', 'seed-butler-d-1'];
+    }
+
+    match /fountains/{fountainId} {
+      allow read: if beforeEndDate();
+      allow create: if beforeEndDate()
+        && knownFountain(fountainId)
+        && validFountain(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow get: if beforeEndDate();
+      // Nobody can pull more than 200 reports in one request.
+      allow list: if beforeEndDate() && request.query.limit <= 200;
+      allow create: if beforeEndDate()
+        && validReport(request.resource.data)
+        && (
+          // A real report: the time must be the server's own clock.
+          request.resource.data.createdAt == request.time
+          // A starting report: a chosen id and a time in the past. Each id can be created only once.
+          || (isSeedReport(reportId) && request.resource.data.createdAt < request.time)
+        );
+      allow update, delete: if false;
+    }
+  }
+}

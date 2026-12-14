@@ -1,0 +1,1050 @@
+/* Fountain Finder styles. All the CSS for the app is in this one file:
+   1. tokens, 2. shared pieces (page column, type, buttons, focus, course helpers),
+   3. Browse fountains, 4. Fountain details, 5. Report an issue.
+   Sizes are in rem, so browser zoom and larger text settings work. */
+
+/* ===== 1. Tokens ===== */
+:root {
+  --page: #eaeaea;          /* desktop surround, as in the Figma canvas */
+  --surface: #ffffff;       /* the phone column */
+  --box: #f2f2f2;           /* shaded regions: status box, fountain box, summary */
+  --ink: #222222;           /* text, primary button fill */
+  --ink-soft: #5f5f5f;      /* secondary text (6:1 on white) */
+  --line: #d0d0d0;          /* card borders, dividers */
+  --line-strong: #767676;   /* input, tile and secondary-button borders (3:1 on white) */
+  --focus-ring: #1a5fd0;
+  --working-bg: #e6f4ea;  --working-ink: #1e5b2e;
+  --broken-bg: #fce8e6;   --broken-ink: #8c1d18;
+  --unknown-bg: #ededed;  --unknown-ink: #444444;
+  --radius-card: 12px;  --radius-button: 8px;  --radius-pill: 999px;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ===== 2. Shared pieces ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Margins are set on purpose by each class below, never left to the browser. */
+h1, h2, h3, p, ul, ol, fieldset {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* The phone column. On a phone it fills the screen; on a desktop it sits in the middle. */
+.app-column {
+  max-width: 24.375rem;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 1rem;
+  background: var(--surface);
+}
+
+@media (min-width: 360px) {
+  .app-column {
+    padding: 1.25rem;
+  }
+}
+
+/* Every page's <main>. */
+.page {
+  display: block;
+}
+
+/* <main> takes focus only from the skip link (tabIndex -1). The whole page in a ring says
+   nothing useful, so it gets none. */
+.page:focus {
+  outline: none;
+}
+
+/* Focus: one clear ring on everything that takes focus, including headings and messages
+   that code focuses (they have tabIndex -1). */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* From the course styles.css: hidden on screen, still read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* From the course styles.css: off screen until a keyboard user tabs to it. */
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  /* At least 44px tall to tap, with the words centred up and down. */
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: white;
+  background: #1f4f88;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus { transform: translateY(0); }
+
+/* From the course styles.css: the live region. It takes no room while it has nothing to say.
+   Why margin: 0 and not display: none when empty: App empties the region before each message,
+   and a screen reader only watches a live region that stays on the page. */
+.status-announcement { margin: 0 0 0.75rem; padding: 0; min-height: 0; color: var(--ink-soft); font-size: 0.8125rem; }
+.status-announcement:empty { margin: 0; }
+
+/* The test-mode banner (only when ?simulate= is in the address). */
+.test-banner {
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-button);
+  background: var(--box);
+  font-size: 0.8125rem;
+}
+
+/* The eyebrow above every page heading. */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.eyebrow-note {
+  margin-bottom: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.page-subtitle {
+  color: var(--ink-soft);
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* "← Back to results" and "‹ Fountain details": a link at least 44px tall. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* The fountain's name and place lines under the heading (Details and Report). */
+.fountain-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.fountain-place {
+  color: var(--ink-soft);
+}
+
+/* The shaded fountain box (Report) and other shaded regions. */
+.fountain-box {
+  padding: 0.875rem;
+  border-radius: var(--radius-card);
+  background: var(--box);
+}
+
+.fountain-box-name {
+  font-weight: 600;
+}
+
+.fountain-box-place {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* Buttons. A link can wear these classes too ("Report an issue" is a link styled as a button). */
+.primary-button,
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-button);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.secondary-button {
+  border: 1px solid var(--line-strong);
+  background: var(--box);
+  color: var(--ink);
+}
+
+/* aria-disabled: the check-in and Submit buttons while saving. They keep focus (a disabled
+   button would drop it), so they need the same greyed-out look. */
+.primary-button:disabled,
+.secondary-button:disabled,
+.primary-button[aria-disabled="true"],
+.secondary-button[aria-disabled="true"] {
+  border-color: #8a8a8a;
+  background: #8a8a8a;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+/* Loading, load error and empty messages (the course's Part 11 classes). */
+.load-state {
+  margin: 1.5rem 0;
+  color: var(--ink-soft);
+}
+
+.load-error {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--broken-ink);
+  border-radius: var(--radius-card);
+  background: var(--broken-bg);
+}
+
+.empty-state {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* Status pill: shape first, then words. Used on Browse cards (and free to reuse elsewhere). */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status-pill.is-working { background: var(--working-bg); color: var(--working-ink); }
+.status-pill.is-not-working { background: var(--broken-bg); color: var(--broken-ink); }
+.status-pill.is-unconfirmed { background: var(--unknown-bg); color: var(--unknown-ink); }
+
+/* The shapes: filled dot (working), hollow ring (not working), dash (no recent report).
+   .status-shape can sit before any status words, e.g. the heading in the status box. */
+.status-shape {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.is-not-working .status-shape {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid currentColor;
+  background: transparent;
+}
+
+.is-unconfirmed .status-shape {
+  width: 0.625rem;
+  height: 2px;
+  border-radius: 1px;
+}
+
+/* No motion beyond a short colour change, and none at all if the visitor asks for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .fountain-card-link,
+  .building-switch button,
+  .floor-chips button,
+  .switch,
+  .switch::before,
+  .primary-button,
+  .secondary-button,
+  .issue-tile {
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+}
+
+/* Not found: a little room between the heading, the line under it and the button. */
+.not-found-page h1 {
+  margin-bottom: 0.5rem;
+}
+
+.not-found-page .secondary-button {
+  margin-top: 1.25rem;
+}
+
+/* ===== 3. Browse fountains ===== */
+.browse-page .page-subtitle {
+  margin-bottom: 1rem;
+}
+
+/* The building switch: a shaded track; the pressed button is white with a border and bold text. */
+.building-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--box);
+}
+
+.building-switch button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.building-switch button[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The floor chips: pills; the pressed one is filled. */
+.floor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.floor-chips button {
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.floor-chips button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* "Show working only": the text on the left, the switch on the right. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.switch-row label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A real checkbox, drawn as a track with a round thumb. On = dark track, thumb on the right. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--box);
+  cursor: pointer;
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  transform: translateY(-50%);
+}
+
+/* The track is drawn 24px tall, but a finger needs 44px. This invisible layer makes the tap area
+   44px tall without changing the drawing; a tap on it is a tap on the checkbox. */
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2.75rem;
+  transform: translateY(-50%);
+}
+
+.switch:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.switch:checked::before {
+  left: auto;
+  right: 2px;
+  border-color: var(--surface);
+}
+
+/* "3 fountains" on the left, "Sorted by floor" on the right. */
+.count-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.count-row p[role="status"] {
+  font-weight: 700;
+}
+
+.count-row-sort {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* The list of cards. */
+.fountain-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole card is one link: drop icon, text, chevron. */
+.fountain-card-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.fountain-card-link:hover,
+.fountain-card-link:focus-visible {
+  border-color: var(--ink);
+}
+
+.fountain-card-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  background: var(--box);
+  color: var(--ink);
+}
+
+.fountain-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fountain-card-title {
+  font-weight: 600;
+}
+
+.fountain-card-place,
+.fountain-card-landmark {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.fountain-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.375rem;
+}
+
+.fountain-card-age {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.fountain-card-chevron {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* The notes under the list. */
+.footnotes {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.footnote-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.125rem;
+}
+
+/* ===== 4. Fountain details ===== */
+/* Armaan's layout, greyscale: name and place, status box, check-in card, where to find it,
+   Get directions and its steps, Report an issue, recent reports. Each block sets its own top gap. */
+.details-page .fountain-name {
+  margin-top: 0.75rem;
+}
+
+/* The section headings on this page: status, check-in, where to find it, recent reports. */
+.details-page h2 {
+  font-size: 1rem;
+  line-height: 1.375;
+  font-weight: 700;
+}
+
+/* The shaded status region: condition (with its shape), source and age, then a reminder. */
+.status-box {
+  margin-top: 1rem;
+  padding: 0.875rem;
+  border-radius: var(--radius-card);
+  background: var(--box);
+}
+
+.status-box-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-box-source {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.status-box-note {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* The one-tap check-in: a small card under the status box. */
+.check-in {
+  margin-top: 0.75rem;
+  padding: 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.check-in .hint {
+  margin-top: 0.125rem;
+}
+
+/* "Working" and "Not working" side by side. */
+.check-in-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* Less padding at the sides, so "Not working" stays on one line on a 320px screen. */
+.check-in-buttons .secondary-button {
+  padding-inline: 0.5rem;
+}
+
+.check-in-error {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--broken-ink);
+  border-radius: var(--radius-button);
+  background: var(--broken-bg);
+  color: var(--broken-ink);
+  font-weight: 600;
+}
+
+.check-in-message {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+/* "Say what is wrong": a text link, still at least 44px tall. */
+.check-in-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.details-where {
+  margin-top: 1.25rem;
+}
+
+.details-where p {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+}
+
+/* Get directions and the steps it opens right below it. */
+.directions {
+  margin-top: 1rem;
+}
+
+.directions-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* display: grid above would beat the browser's own rule for hidden, so restate it. */
+.directions-panel[hidden] {
+  display: none;
+}
+
+/* "Starting point: Welcome Desk" / "Stay on Floor 2" (Almog's shaded box). */
+.directions-start {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-button);
+  background: var(--box);
+}
+
+.directions-start-title {
+  font-weight: 600;
+}
+
+.directions-start-note {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.directions-steps {
+  display: grid;
+  gap: 0.375rem;
+  padding-left: 1.5rem;
+}
+
+.directions-source {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.details-report-link {
+  margin-top: 0.75rem;
+}
+
+/* The last three reports, one per line, with a thin rule between them. */
+.recent-reports {
+  margin-top: 1.5rem;
+}
+
+.recent-reports-list {
+  margin-top: 0.5rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.recent-reports-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.recent-reports-empty {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+}
+
+/* ===== 5. Report an issue ===== */
+/* Shayna's screen: the fountain box, the issue tiles, the details box, the grey "Your report"
+   area, the "Discard this report?" panel and the "Report received" view. */
+
+.report-page .fountain-box {
+  margin-top: 1rem;
+}
+
+.report-form {
+  margin-top: 1.25rem;
+}
+
+/* The fieldset only groups the radios; it draws nothing of its own. */
+.issue-fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.issue-legend {
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.issue-fieldset .hint {
+  margin-top: 0.25rem;
+}
+
+/* Validation messages: words first, colour is extra. */
+.report-page .form-error {
+  margin-top: 0.375rem;
+  color: var(--broken-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* The four tiles: two per row, one per row on very narrow screens. */
+.issue-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 20rem) {
+  .issue-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Each tile is the radio's label. position: relative keeps the hidden radio inside the tile. */
+.issue-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.issue-tile:hover {
+  border-color: var(--ink);
+}
+
+/* Chosen: a thicker dark border, a grey fill and a check mark. The padding gives back the
+   extra 1px of border, so nothing moves. */
+.issue-tile.is-chosen {
+  padding: calc(0.75rem - 1px) calc(0.875rem - 1px);
+  border: 2px solid var(--ink);
+  background: var(--box);
+}
+
+/* The ring on a tile that is not chosen; the chosen tile shows its ✓ instead. */
+.issue-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.issue-tile.is-chosen .issue-mark {
+  border-color: transparent;
+}
+
+.issue-tile:has(input:disabled) {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+/* The radio is hidden, so the tile shows the focus ring. :focus-within is the fallback for
+   browsers without :has(); where :has() works, only keyboard focus shows the ring. */
+.issue-tile:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@supports selector(:has(*)) {
+  .issue-tile:focus-within {
+    outline: none;
+  }
+
+  .issue-tile:has(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Details: the label, then one bordered box holding the textarea and the counter. */
+.report-details-field {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+}
+
+.report-details-field label {
+  font-weight: 600;
+}
+
+.report-details-box {
+  padding: 0.75rem 0.875rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+}
+
+/* The box shows the focus ring, so the textarea inside it does not need its own. */
+.report-details-box:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.report-details-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  resize: vertical;
+}
+
+.report-details-box textarea:focus-visible {
+  outline: none;
+}
+
+.report-details-box textarea::placeholder {
+  color: var(--ink-soft);
+}
+
+.report-details-box textarea:disabled {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.report-details-box.is-invalid {
+  padding: calc(0.75rem - 1px) calc(0.875rem - 1px) calc(0.5rem - 1px);
+  border: 2px solid var(--broken-ink);
+}
+
+.report-details-count {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+/* The grey area at the bottom. As in Shayna's frame it runs to the column's edges: the negative
+   margins cancel the column's padding (1rem, and 1.25rem from 360px up). */
+.report-send-area {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem -1rem -1rem;
+  padding: 1rem;
+  background: var(--box);
+}
+
+@media (min-width: 360px) {
+  .report-send-area {
+    margin: 1.5rem -1.25rem -1.25rem;
+    padding: 1.25rem;
+  }
+}
+
+.report-summary-label {
+  margin-bottom: -0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The chosen issue on the left, the fountain on the right. */
+.report-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.report-summary-kind {
+  flex: 1 1 8rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.report-summary-kind.is-empty {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.report-summary-place {
+  flex: 1 1 9rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.report-summary-place span {
+  display: block;
+}
+
+/* "Could not send your report. Try again." above the button. */
+.report-page .report-failed {
+  margin-top: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--broken-ink);
+  border-radius: var(--radius-button);
+  background: var(--broken-bg);
+}
+
+/* Pull the link up under the note, leaving room for its focus ring. */
+.report-send-area .hint {
+  margin-bottom: -0.375rem;
+}
+
+/* "Back to details without sending": small, but at least 44px tall to tap. */
+.report-leave-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.report-leave-link:hover {
+  color: var(--ink);
+}
+
+/* The two ways back while the report is sending: shown as unavailable (see ReportIssue). */
+.back-link[aria-disabled="true"],
+.report-leave-link[aria-disabled="true"] {
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* "Discard this report?" An inline panel under the link that was pressed. */
+.discard-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1rem;
+  padding: 1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.report-send-area .discard-panel {
+  margin: 0;
+}
+
+.discard-title {
+  font-weight: 700;
+}
+
+/* The two buttons side by side, or stacked when there is no room. */
+.discard-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+
+/* "Report received": the message and the two ways on. */
+.report-received {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.report-received-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
