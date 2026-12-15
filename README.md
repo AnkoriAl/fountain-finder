@@ -118,4 +118,10 @@ Without a flag: `/?building=lerner&floor=1&working=1` shows the "Show working on
 
 ## AI process note
 
-TEAM TO FILL IN: tool and feature used, what we gave it, what it produced, what we changed, rejected, tested and verified.
+**What was ours.** The idea, the user research and every design in this app come from our team's semester work: the Checkpoint 3 prototype and its findings, the Checkpoint 4 Figma screens each of us designed (Browse fountains, Fountain details, Get directions, Report an issue), our development plan and risk list, and our mentor's feedback on both checkpoints. Where our own designs disagreed (the Butler floor, the fountain names, the report categories), the app follows one of our versions, and we chose which.
+
+**What AI did.** We used Claude Code (Anthropic) to write the code. One agent turned our materials into a build plan: the three screens to build, the Firestore data model and rules, each screen's states and wording, and a test list. Other agents wrote the React code screen by screen and a first draft of this README. A second pass with Google Antigravity (Gemini) restyled the screens to our Columbia Compass look and added loading skeletons. We also gave it the course's IA3 React code and Firebase lab as starting patterns.
+
+**What we changed and rejected.** We limited the build to the three screens that read or save real data and kept the rest in Figma. We tried a switch to compare the old grayscale style against the new one, chose the new one, and removed the switch. We restricted the Firebase key to Firestore only after GitHub flagged it.
+
+**What we tested and verified.** Every screen was tested in a browser, including save failures and a slow network. Three separate test passes followed. The main flows passed. 32 requests tried to get past the database rules, and every one that should have been refused was refused. The accessibility check found three real problems: the skip link did not move focus, focus was lost while a check-in saved, and "Saving…" was never announced. All three were fixed and rechecked. We also checked the layout at 320px, 390px and 1280px wide, with reduced motion, and in StackBlitz while signed out.
